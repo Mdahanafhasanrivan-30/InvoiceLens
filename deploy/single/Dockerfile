@@ -1,4 +1,4 @@
-# All of CareGuide DocIntel in one container, for hosts that run a single image
+# All of InvoiceLens in one container, for hosts that run a single image
 # (Hugging Face Spaces, or any Docker host): Redis, the FastAPI api, the Celery worker
 # and the Next.js web app. PostgreSQL with pgvector is external (for example Neon),
 # given as DATABASE_URL. The web app listens on $PORT (default 7860).

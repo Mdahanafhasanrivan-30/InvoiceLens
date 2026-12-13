@@ -1,4 +1,4 @@
-# Deploying CareGuide DocIntel
+# Deploying InvoiceLens
 
 Two ways, both free: **Option A** runs the full stack on your own Oracle Cloud VM (most reliable, needs a card for identity checks). **Option B** runs everything in one container on Hugging Face Spaces with the database on Neon (no card).
 

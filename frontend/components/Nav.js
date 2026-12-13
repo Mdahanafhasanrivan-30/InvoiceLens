@@ -17,7 +17,7 @@ export default function Nav() {
       <div className="nav-inner">
         <Link href="/" className="brand">
           <span className="brand-mark"><Icon name="doc" size={17} /></span>
-          <span>CareGuide <span className="brand-sub">DocIntel</span></span>
+          <span>InvoiceLens</span>
         </Link>
         <nav className="nav-links">
           {LINKS.map(([href, label, icon]) => (

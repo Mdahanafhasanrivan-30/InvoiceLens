@@ -1,4 +1,6 @@
-# CareGuide Document Intelligence
+# InvoiceLens
+
+**AI invoice extraction, validation and search intelligence system.**
 
 Upload invoices as PDF, scanned image, Excel or CSV; the system extracts the key fields with an LLM, checks them with validation rules, flags anything doubtful for human review, and makes every document searchable by keyword and by meaning.
 

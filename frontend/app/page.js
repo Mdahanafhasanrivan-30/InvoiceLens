@@ -98,7 +98,7 @@ export default function UploadPage() {
     <>
       <section className="hero">
         <div>
-          <span className="eyebrow">Document intelligence for invoices</span>
+          <span className="eyebrow">AI invoice extraction, validation and search intelligence system</span>
           <h1>Turn invoices into checked, searchable data</h1>
           <p className="lead">
             Upload PDFs, scans or spreadsheets. The pipeline reads the text, extracts the key fields with an LLM,

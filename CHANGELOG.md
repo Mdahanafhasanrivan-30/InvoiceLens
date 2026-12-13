@@ -2,13 +2,17 @@
 
 Branch `redesign-and-deploy`. Existing features and the backend logic are unchanged; the 249 backend tests still pass.
 
+## Name
+
+The app is now called **InvoiceLens: AI invoice extraction, validation and search intelligence system**, shown in the header, page title, landing page, README and docs. Internal names (database, Celery app, repository URL) are unchanged.
+
 ## Frontend redesign
 
 | File | What changed | Why |
 | --- | --- | --- |
 | `frontend/app/globals.css` | New design system: colour and spacing tokens, Inter font, sticky header, cards with soft shadows, pill badges with status dots, stat cards, segmented controls, nicer tables, inputs, buttons, issue cards, timeline and responsive rules for phones. All existing class names are kept. | The app looked like a bare prototype; recruiters see the UI first. |
 | `frontend/app/layout.js` | Loads the Inter font, clearer page title and description, adds a footer naming the stack and the author. | Professional first impression and better link previews. |
-| `frontend/components/Nav.js` | Header with a logo mark, "CareGuide DocIntel" name, icon links and a GitHub link. | Branding and navigation. |
+| `frontend/components/Nav.js` | Header with a logo mark, "InvoiceLens" name, icon links and a GitHub link. | Branding and navigation. |
 | `frontend/components/icons.js` (new) | A few inline SVG icons. | Icons without adding a package. |
 | `frontend/app/page.js` (Upload) | A hero that explains the pipeline in four steps and shows the measured results (99.2% fields correct, 100% processed, 10/10 errors flagged); a nicer drop zone; **"Try a sample" buttons** that upload a digital PDF, a scanned photo, a PDF with a planted total error or an Excel sheet; the file name links to the document once uploaded. Upload logic is unchanged. | Visitors usually have no invoice at hand; the samples let them see the whole pipeline in one click. |
 | `frontend/public/samples/` (new) | `inv_001.pdf`, `inv_004_scan.jpg`, `inv_009.pdf` (copied from `backend/eval_data`) and `sample.xlsx` (from `backend/tests/fixtures`). | Files for the sample buttons. |

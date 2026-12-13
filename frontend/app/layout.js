@@ -6,7 +6,7 @@ import Providers from './providers';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata = {
-  title: 'CareGuide DocIntel: invoice extraction, review and search',
+  title: 'InvoiceLens: AI invoice extraction, validation and search intelligence system',
   description: 'Upload invoices as PDF, scans or spreadsheets. AI extracts the fields, rules validate them, and every document is searchable.',
 };
 
@@ -21,7 +21,7 @@ export default function RootLayout({ children }) {
           <main>{children}</main>
           <footer className="footer">
             <div className="footer-inner">
-              <span>CareGuide DocIntel &middot; FastAPI, Celery, PostgreSQL + pgvector, Gemini, Next.js</span>
+              <span>InvoiceLens &middot; FastAPI, Celery, PostgreSQL + pgvector, Gemini, Next.js</span>
               <span>Built by Md. Ahanaf Hasan Rivan</span>
             </div>
           </footer>

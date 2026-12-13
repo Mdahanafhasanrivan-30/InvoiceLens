@@ -1,4 +1,4 @@
-# Hugging Face Space: builds CareGuide DocIntel from its GitHub repository.
+# Hugging Face Space: builds InvoiceLens from its GitHub repository.
 # Secrets to set in the Space settings: DATABASE_URL, API_KEY, GEMINI_API_KEY.
 FROM alpine/git AS src
 ARG BRANCH=main
