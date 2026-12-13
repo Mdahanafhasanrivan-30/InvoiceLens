@@ -1,6 +1,7 @@
 # InvoiceLens
 
 **AI invoice extraction, validation and search intelligence system.**
+
 **Live demo:** [invoice-lens-beta.vercel.app](https://invoice-lens-beta.vercel.app). Try the sample buttons on the upload page. The API runs on a free server, so the first request after a quiet spell can take up to a minute.
 
 Upload invoices as PDF, scanned image, Excel or CSV; the system extracts the key fields with an LLM, checks them with validation rules, flags anything doubtful for human review, and makes every document searchable by keyword and by meaning.
