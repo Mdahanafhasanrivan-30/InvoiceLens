@@ -1,5 +1,9 @@
 # Deploying CareGuide DocIntel
 
+Two ways, both free: **Option A** runs the full stack on your own Oracle Cloud VM (most reliable, needs a card for identity checks). **Option B** runs everything in one container on Hugging Face Spaces with the database on Neon (no card).
+
+# Option A: Oracle Cloud Always Free VM
+
 The whole stack (PostgreSQL with pgvector, Redis, FastAPI, the Celery worker, the Next.js app and Caddy for HTTPS) runs on one server with `docker-compose.prod.yml`. It needs about 1.2 GB of memory once the OCR and embedding models are loaded, so a free tier with 512 MB (Render, Koyeb) is too small.
 
 The recommended free host is an **Oracle Cloud Always Free** Ampere (ARM) VM: up to 4 CPUs and 24 GB of memory, no sleeping and no time limit. Sign-up asks for a card to verify identity; Always Free resources are not charged.
@@ -64,3 +68,15 @@ Database migrations run automatically when the api container starts.
 - **Public demo and the Gemini key.** Anyone who can open the site can upload files, and each upload uses your Gemini quota. Use a key from a Google project without billing enabled, so the free-tier limits apply and nothing can be charged.
 - **Data** lives in Docker volumes (`pgdata`, `storage`) on the server and survives restarts and updates.
 - **Logs:** `docker compose -f docker-compose.prod.yml logs -f api worker`.
+
+# Option B: Hugging Face Spaces + Neon (no card)
+
+`deploy/single/Dockerfile` packs Redis, the api, the worker and the web app into one image that listens on port 7860. The database is external.
+
+1. **Database:** create a project on https://neon.com (region close to you). Click **Connect**, turn **Connection pooling off**, and copy the connection string. Change its start from `postgresql://` to `postgresql+psycopg://`. pgvector is created automatically by the migrations.
+2. **Space:** on https://huggingface.co create a **New Space**, SDK **Docker**, hardware **CPU basic**.
+3. In the Space, add the file `deploy/huggingface/Dockerfile` from this repository as `Dockerfile` (Files > Add file > Create new file). It builds the app straight from GitHub.
+4. In the Space **Settings > Variables and secrets**, add three **secrets**: `DATABASE_URL` (the Neon string from step 1), `API_KEY` (a long random string) and `GEMINI_API_KEY`.
+5. The Space builds and starts (about 10 minutes the first time). The app is at `https://<user>-<space>.hf.space`.
+
+Notes: a free Space sleeps after 48 hours without visitors (a free uptime monitor pinging it every few hours prevents this). Uploaded original files live on the container disk and are lost when the Space restarts; extracted data, history and search stay in Neon. To pick up new commits, use **Settings > Factory rebuild**.

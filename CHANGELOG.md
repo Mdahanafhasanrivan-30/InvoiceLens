@@ -30,6 +30,8 @@ Branch `redesign-and-deploy`. Existing features and the backend logic are unchan
 | `docker-compose.prod.yml` (new) | Production stack: no source mounts or `--reload`, migrations on start, data in named volumes, restart policies, Caddy for automatic HTTPS. | One command to run the whole system on a server. |
 | `frontend/Dockerfile.prod`, `frontend/.dockerignore` (new) | Multi-stage build of the Next.js app, served with `next start` as a non-root user. | The dev setup runs `next dev`, which is slow and not meant for production. |
 | `.env.example` | Adds `SITE_ADDRESS` (only used in production). | The public address Caddy serves. |
+| `deploy/single/Dockerfile`, `deploy/single/start.sh` (new) | One image that runs Redis, the api, the worker and the web app together, with the database external. | For hosts that run a single container (Hugging Face Spaces); no card needed. |
+| `deploy/huggingface/Dockerfile` (new) | The Space's Dockerfile: builds the single image straight from this GitHub repository. | The Space then needs only this file and three secrets. |
 | `DEPLOYMENT.md` (new) | Step-by-step guide for an Oracle Cloud Always Free VM. | The stack needs about 1.2 GB of memory, more than free 512 MB hosts offer. |
 | `README.md` | Deployment section points to `DEPLOYMENT.md`. | Replaces the old "plan" paragraph. |
 
@@ -38,4 +40,5 @@ Branch `redesign-and-deploy`. Existing features and the backend logic are unchan
 - Backend test suite: all 249 tests pass.
 - `next build` succeeds.
 - The production stack (`docker-compose.prod.yml`) started from scratch: migrations ran, a sample invoice went through upload, OCR/parse, Gemini extraction and validation, and the planted total error was flagged.
+- The single-container image ran against a separate database: migrations ran and a scanned sample went through OCR, extraction and validation.
 - Every page checked in the browser: Upload, Documents, document review, Search.
