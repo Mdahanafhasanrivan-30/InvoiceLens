@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     storage_dir: str = '/code/storage'   # uploaded files; shared by api and worker through the ./backend mount
     max_files_per_upload: int = 20
     embed_cache_dir: str = '/code/.cache/fastembed'   # the model is downloaded here once (git-ignored)
+    embedder: str = 'local'          # 'local' (fastembed on this machine) or 'gemini' (API, for small servers)
+    embed_model: str = 'gemini-embedding-001'   # used when embedder is 'gemini'
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

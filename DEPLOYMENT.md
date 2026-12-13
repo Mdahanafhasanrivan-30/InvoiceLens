@@ -1,6 +1,6 @@
 # Deploying InvoiceLens
 
-Two ways, both free: **Option A** runs the full stack on your own Oracle Cloud VM (most reliable, needs a card for identity checks). **Option B** runs everything in one container on Hugging Face Spaces with the database on Neon (no card).
+Three free ways: **Option A** runs the full stack on your own Oracle Cloud VM (most reliable, needs a card for identity checks). **Option B** runs everything in one container on Hugging Face Spaces (needs an account that may run free Docker Spaces). **Option C** needs no card: the API on Render, the web app on Vercel and the database on Neon.
 
 # Option A: Oracle Cloud Always Free VM
 
@@ -80,3 +80,14 @@ Database migrations run automatically when the api container starts.
 5. The Space builds and starts (about 10 minutes the first time). The app is at `https://<user>-<space>.hf.space`.
 
 Notes: a free Space sleeps after 48 hours without visitors (a free uptime monitor pinging it every few hours prevents this). Uploaded original files live on the container disk and are lost when the Space restarts; extracted data, history and search stay in Neon. To pick up new commits, use **Settings > Factory rebuild**.
+
+# Option C: Render (API) + Vercel (web app) + Neon (database), no card
+
+`deploy/api-lite/Dockerfile` runs Redis, the api and the worker in one container that fits a 512 MB free instance (measured peak about 360 MB while processing a scan, a PDF and a spreadsheet). To fit, it sets `EMBEDDER=gemini`: search embeddings come from the Gemini embedding API (shortened to the same 384 numbers) instead of the local model.
+
+1. **Database:** a Neon project as in option B, step 1 (connection pooling off). The plain `postgresql://` string works; the container adds the driver name.
+2. **API on Render:** **New > Blueprint**, pick this repository; `render.yaml` creates the free `invoicelens-api` service. Fill in `DATABASE_URL` and `GEMINI_API_KEY`. `API_KEY` is generated: copy it from the service's **Environment** tab for the next step. Check `https://invoicelens-api.onrender.com/live` answers `{"status":"ok"}`.
+3. **Web app on Vercel:** **Add New > Project**, import this repository, set **Root Directory** to `frontend`, and add two environment variables: `API_URL` = `https://invoicelens-api.onrender.com` and `API_KEY` = the value from step 2. Deploy.
+4. **Keep it awake (optional):** a free uptime monitor (UptimeRobot) calling `https://invoicelens-api.onrender.com/live` every 10 minutes. `/live` does not touch the database, so Neon can still sleep.
+
+Limits: Render gives each workspace 750 free hours a month, enough for one service awake all month, so a second always-on service needs its own workspace. Uploads through Vercel are limited to 4.5 MB per file. Original files are stored on the instance disk and disappear when it restarts; extracted data, history and search stay in Neon.

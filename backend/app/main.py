@@ -15,6 +15,13 @@ from app.api import documents, search
 app = FastAPI(title="Document Intelligence API")
 app.include_router(documents.router)
 app.include_router(search.router)
+@app.get("/live")
+def live():
+    """Liveness only: no database or Redis call, so uptime pings and host health checks
+    do not keep a serverless database (such as Neon) awake."""
+    return {"status": "ok"}
+
+
 @app.get("/health")
 def health():
     status = {}

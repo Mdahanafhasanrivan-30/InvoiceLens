@@ -1,6 +1,8 @@
 // Backend-for-frontend proxy. The browser calls /api/... on this Next.js server;
 // this code adds the API key and forwards the request to FastAPI. The key never reaches the browser.
 const API_URL = process.env.API_URL || 'http://localhost:8000';
+// On Vercel, wait up to 60 s: a free API server that was asleep needs about a minute to wake up.
+export const maxDuration = 60;
 const API_KEY = process.env.API_KEY || '';
 const PASS_HEADERS = ['content-type', 'content-disposition', 'cache-control', 'x-content-type-options'];
 

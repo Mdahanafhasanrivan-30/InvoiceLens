@@ -36,6 +36,12 @@ The app is now called **InvoiceLens: AI invoice extraction, validation and searc
 | `.env.example` | Adds `SITE_ADDRESS` (only used in production). | The public address Caddy serves. |
 | `deploy/single/Dockerfile`, `deploy/single/start.sh` (new) | One image that runs Redis, the api, the worker and the web app together, with the database external. | For hosts that run a single container (Hugging Face Spaces); no card needed. |
 | `deploy/huggingface/Dockerfile` (new) | The Space's Dockerfile: builds the single image straight from this GitHub repository. | The Space then needs only this file and three secrets. |
+| `backend/app/search/embed.py`, `backend/app/core/config.py` | New `GeminiEmbedder`, chosen with `EMBEDDER=gemini` (default stays the local model). It asks the Gemini embedding API for vectors, shortens them to 384 numbers and normalises them, in batches of 100. | The local model needs about 250 MB per process, too much for a 512 MB free server. Same vector size, so the database schema is unchanged. |
+| `backend/tests/test_gemini_embedder.py` (new) | Two tests with a stand-in client: vector length and normalisation, batching. | Covers the new code without network or key. |
+| `backend/app/main.py` | New `GET /live` that answers without touching the database or Redis. | Host health checks and uptime pings would otherwise keep a serverless database awake around the clock. |
+| `deploy/api-lite/Dockerfile`, `deploy/api-lite/start.sh` (new) | API, worker (solo pool) and Redis in one small container on `$PORT`; accepts a plain `postgresql://` URL. | Runs on a 512 MB free instance; peak measured at about 360 MB. |
+| `render.yaml` (new) | Render Blueprint for the API service. | One-click setup on Render. |
+| `frontend/app/api/[...path]/route.js` | `maxDuration = 60`. | On Vercel, waits for a sleeping free API to wake up instead of timing out after 10 s. |
 | `DEPLOYMENT.md` (new) | Step-by-step guide for an Oracle Cloud Always Free VM. | The stack needs about 1.2 GB of memory, more than free 512 MB hosts offer. |
 | `README.md` | Deployment section points to `DEPLOYMENT.md`. | Replaces the old "plan" paragraph. |
 
@@ -45,4 +51,5 @@ The app is now called **InvoiceLens: AI invoice extraction, validation and searc
 - `next build` succeeds.
 - The production stack (`docker-compose.prod.yml`) started from scratch: migrations ran, a sample invoice went through upload, OCR/parse, Gemini extraction and validation, and the planted total error was flagged.
 - The single-container image ran against a separate database: migrations ran and a scanned sample went through OCR, extraction and validation.
+- The small API image ran with a hard 512 MB memory limit: a scan, a PDF and a spreadsheet were processed (the planted total error flagged), semantic search worked through Gemini embeddings, peak memory about 360 MB, no out-of-memory kill.
 - Every page checked in the browser: Upload, Documents, document review, Search.

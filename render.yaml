@@ -1,0 +1,20 @@
+# Render Blueprint for the InvoiceLens API (api + worker + Redis in one free instance).
+# The web app is deployed separately on Vercel; see DEPLOYMENT.md, option C.
+services:
+  - type: web
+    name: invoicelens-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/api-lite/Dockerfile
+    dockerContext: .
+    healthCheckPath: /live
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: API_KEY
+        generateValue: true
+      - key: EMBEDDER
+        value: gemini
