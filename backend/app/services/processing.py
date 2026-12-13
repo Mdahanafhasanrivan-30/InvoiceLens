@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
+from app.services.storage import read_document_bytes
 
 from sqlalchemy import and_, func, or_, update
 from sqlalchemy.orm import Session
@@ -85,7 +86,7 @@ def process_document(db: Session, doc_id: uuid.UUID, make_llm: Callable[[], LLMC
     try:
         if doc.text is None:            # a retry after a busy LLM does not OCR the file again
             started = time.perf_counter()
-            parsed = parse_document(Path(doc.storage_path).read_bytes(), doc.filename)
+            parsed = parse_document(read_document_bytes(db, doc), doc.filename)
             doc.text = parsed.full_text()
             doc.page_count, doc.file_kind, doc.mime_type = parsed.page_count, parsed.file_kind, parsed.mime_type
             add_event(db, doc.id, 'parse', 'ok',

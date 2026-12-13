@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
-    BigInteger, Computed, DateTime, ForeignKey, Index, Numeric, String, Text, UniqueConstraint, func,
+    BigInteger, LargeBinary, Computed, DateTime, ForeignKey, Index, Numeric, String, Text, UniqueConstraint, func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -114,3 +114,12 @@ class DocumentChunk(Base):
     chunk_index: Mapped[int]
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(DIM))
+
+
+class DocumentFile(Base):
+    """A copy of the original upload in the database. The file on disk is the fast path; this
+    copy brings it back when the disk was wiped (free hosts lose their disk on every restart)."""
+    __tablename__ = 'document_files'
+
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('documents.id', ondelete='CASCADE'), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)

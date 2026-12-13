@@ -39,6 +39,9 @@ The app is now called **InvoiceLens: AI invoice extraction, validation and searc
 | `backend/app/search/embed.py`, `backend/app/core/config.py` | New `GeminiEmbedder`, chosen with `EMBEDDER=gemini` (default stays the local model). It asks the Gemini embedding API for vectors, shortens them to 384 numbers and normalises them, in batches of 100. | The local model needs about 250 MB per process, too much for a 512 MB free server. Same vector size, so the database schema is unchanged. |
 | `backend/tests/test_gemini_embedder.py` (new) | Two tests with a stand-in client: vector length and normalisation, batching. | Covers the new code without network or key. |
 | `backend/app/main.py` | New `GET /live` that answers without touching the database or Redis. | Host health checks and uptime pings would otherwise keep a serverless database awake around the clock. |
+| `backend/app/db/models.py`, `backend/alembic/versions/7b1f3c2d9e10_document_files.py` (new) | New table `document_files` with a copy of each original upload (a separate table, so document lists never load file bytes). | Free hosts wipe their disk on every restart or deploy; without this the "Original" preview and "Open file" broke for older documents. |
+| `backend/app/services/storage.py`, `backend/app/api/documents.py`, `backend/app/services/processing.py` | Upload also stores the bytes in the database, in the same transaction. Reading a file uses the disk copy when present, otherwise restores it from the database and writes it back to disk. | Same reason; the disk stays the fast path. |
+| `backend/tests/api/test_file_restore.py` (new) | Test that a missing disk file is restored from the database. | Covers the new path. |
 | `deploy/api-lite/Dockerfile`, `deploy/api-lite/start.sh` (new) | API, worker (solo pool) and Redis in one small container on `$PORT`; accepts a plain `postgresql://` URL. | Runs on a 512 MB free instance; peak measured at about 360 MB. |
 | `render.yaml` (new) | Render Blueprint for the API service. | One-click setup on Render. |
 | `frontend/app/api/[...path]/route.js` | `maxDuration = 60`. | On Vercel, waits for a sleeping free API to wake up instead of timing out after 10 s. |
@@ -52,4 +55,5 @@ The app is now called **InvoiceLens: AI invoice extraction, validation and searc
 - The production stack (`docker-compose.prod.yml`) started from scratch: migrations ran, a sample invoice went through upload, OCR/parse, Gemini extraction and validation, and the planted total error was flagged.
 - The single-container image ran against a separate database: migrations ran and a scanned sample went through OCR, extraction and validation.
 - The small API image ran with a hard 512 MB memory limit: a scan, a PDF and a spreadsheet were processed (the planted total error flagged), semantic search worked through Gemini embeddings, peak memory about 360 MB, no out-of-memory kill.
+- Original files: uploaded a file, deleted its disk copy, and the file endpoint still returned identical bytes from the database copy.
 - Every page checked in the browser: Upload, Documents, document review, Search.

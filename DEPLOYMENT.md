@@ -79,7 +79,7 @@ Database migrations run automatically when the api container starts.
 4. In the Space **Settings > Variables and secrets**, add three **secrets**: `DATABASE_URL` (the Neon string from step 1), `API_KEY` (a long random string) and `GEMINI_API_KEY`.
 5. The Space builds and starts (about 10 minutes the first time). The app is at `https://<user>-<space>.hf.space`.
 
-Notes: a free Space sleeps after 48 hours without visitors (a free uptime monitor pinging it every few hours prevents this). Uploaded original files live on the container disk and are lost when the Space restarts; extracted data, history and search stay in Neon. To pick up new commits, use **Settings > Factory rebuild**.
+Notes: a free Space sleeps after 48 hours without visitors (a free uptime monitor pinging it every few hours prevents this). Original files are also stored in the database, so a Space restart does not lose them. To pick up new commits, use **Settings > Factory rebuild**.
 
 # Option C: Render (API) + Vercel (web app) + Neon (database), no card
 
@@ -90,4 +90,4 @@ Notes: a free Space sleeps after 48 hours without visitors (a free uptime monito
 3. **Web app on Vercel:** **Add New > Project**, import this repository, set **Root Directory** to `frontend`, and add two environment variables: `API_URL` = `https://invoicelens-api.onrender.com` and `API_KEY` = the value from step 2. Deploy.
 4. **Keep it awake (optional):** a free uptime monitor (UptimeRobot) calling `https://invoicelens-api.onrender.com/live` every 10 minutes. `/live` does not touch the database, so Neon can still sleep.
 
-Limits: Render gives each workspace 750 free hours a month, enough for one service awake all month, so a second always-on service needs its own workspace. Uploads through Vercel are limited to 4.5 MB per file. Original files are stored on the instance disk and disappear when it restarts; extracted data, history and search stay in Neon.
+Limits: Render gives each workspace 750 free hours a month, enough for one service awake all month, so a second always-on service needs its own workspace. Uploads through Vercel are limited to 4.5 MB per file. Original files are also stored in the database, so they survive restarts of the free instance (Neon's free 0.5 GB holds thousands of typical invoices).

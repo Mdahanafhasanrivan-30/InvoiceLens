@@ -21,3 +21,18 @@ def save_upload(data: bytes) -> str:
 
 def delete_file(path: str) -> None:
     Path(path).unlink(missing_ok=True)
+
+
+def read_document_bytes(db, doc) -> bytes:
+    """The original upload: from disk, or from the database copy when the disk lost it.
+    A file restored from the database is written back to disk for the next read."""
+    from app.db.models import DocumentFile
+    path = Path(doc.storage_path)
+    if path.is_file():
+        return path.read_bytes()
+    stored = db.get(DocumentFile, doc.id)
+    if stored is None:
+        raise FileNotFoundError(doc.storage_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(stored.data)
+    return stored.data

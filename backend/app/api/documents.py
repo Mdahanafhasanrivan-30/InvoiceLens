@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import require_api_key
-from app.db.models import IN_PROGRESS, Document, Extraction, ProcessingEvent
+from app.db.models import IN_PROGRESS, Document, Extraction, ProcessingEvent, DocumentFile
 from app.db.session import get_db
 from app.pipeline.detect import detect_type
 from app.pipeline.errors import DocumentError
@@ -22,7 +22,7 @@ from app.schemas.api import (
 from app.schemas.invoice import InvoiceExtraction
 from app.services.corrections import CorrectionError, apply_corrections
 from app.services.records import add_event, current_extraction, save_result, seen_for
-from app.services.storage import delete_file, save_upload, sha256_hex
+from app.services.storage import delete_file, read_document_bytes, save_upload, sha256_hex
 from app.validation.validate import validate_invoice
 
 router = APIRouter(prefix='/api/v1/documents', tags=['documents'],
@@ -91,6 +91,7 @@ def _accept(db: Session, upload: UploadFile) -> UploadResult:
         delete_file(path)
         existing = db.scalar(select(Document).where(Document.sha256 == digest))
         return UploadResult(filename=name, id=existing.id, status=existing.status, already_uploaded=True)
+    db.add(DocumentFile(document_id=doc.id, data=data))
     add_event(db, doc.id, 'upload', 'ok', f'{len(data)} bytes')
     db.commit()
     _queue(db, doc)
@@ -218,9 +219,11 @@ TEXT_LIMIT = 200_000      # characters sent to the browser; a 1000-page PDF has 
 def get_file(doc_id: uuid.UUID, db: Session = Depends(get_db)):
     """The original upload, shown inline (PDF viewer or image) in the review page."""
     doc = _get(db, doc_id)
-    path = Path(doc.storage_path)
-    if not path.is_file():
+    try:
+        read_document_bytes(db, doc)     # restores the disk copy from the database if needed
+    except FileNotFoundError:
         raise HTTPException(404, 'The stored file is missing')
+    path = Path(doc.storage_path)
     media_type = doc.mime_type or mimetypes.guess_type(doc.filename)[0] or 'application/octet-stream'
     return FileResponse(path, media_type=media_type, filename=doc.filename, content_disposition_type='inline',
                         headers={'X-Content-Type-Options': 'nosniff'})   # the browser must not guess another type
