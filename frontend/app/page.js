@@ -24,7 +24,7 @@ const SAMPLES = [
   ['inv_001.pdf', 'Digital PDF', 'application/pdf'],
   ['inv_004_scan.jpg', 'Scanned photo', 'image/jpeg'],
   ['inv_009.pdf', 'PDF with a total error', 'application/pdf'],
-  ['sample.xlsx', 'Excel sheet', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+  ['invoice_sheet.xlsx', 'Excel invoice', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
 ];
 
 const LABELS = {
