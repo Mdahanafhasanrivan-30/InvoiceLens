@@ -16,6 +16,8 @@ redis-server --daemonize yes --save '' --appendonly no --dir /tmp --maxmemory 32
 
 cd /code
 alembic upgrade head
+# The queue lives in this container's Redis, so a restart emptied it: queue again what was waiting.
+python -m scripts.requeue_pending
 
 celery -A app.workers.celery_app worker --loglevel=info --pool=solo --concurrency=1 &
 uvicorn app.main:app --host 0.0.0.0 --port "$PORT" --proxy-headers --forwarded-allow-ips='*' &

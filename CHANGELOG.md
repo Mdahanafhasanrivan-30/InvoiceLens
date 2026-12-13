@@ -44,6 +44,7 @@ The app is now called **InvoiceLens: AI invoice extraction, validation and searc
 | `backend/tests/api/test_file_restore.py` (new) | Test that a missing disk file is restored from the database. | Covers the new path. |
 | `deploy/api-lite/Dockerfile`, `deploy/api-lite/start.sh` (new) | API, worker (solo pool) and Redis in one small container on `$PORT`; accepts a plain `postgresql://` URL. | Runs on a 512 MB free instance; peak measured at about 360 MB. |
 | `frontend/lib/api.js` | The upload limit shown and enforced in the browser is 4 MB on Vercel (detected through Vercel's own `NEXT_PUBLIC_VERCEL_ENV`), 50 MB elsewhere. | Vercel rejects requests over 4.5 MB; the page said 50 MB, so a larger file would have failed with an unclear error. |
+| `backend/scripts/requeue_pending.py` (new), `deploy/api-lite/start.sh` | On start, documents that were queued or half-processed are queued again (parsed text kept, so scans are not OCR'd twice). | In the one-container deploy Redis lives inside the container; a restart or redeploy emptied the queue and left such documents stuck on 'queued' or 'extracting'. Found on the live site. |
 | `render.yaml` (new) | Render Blueprint for the API service. | One-click setup on Render. |
 | `frontend/app/api/[...path]/route.js` | `maxDuration = 60`. | On Vercel, waits for a sleeping free API to wake up instead of timing out after 10 s. |
 | `DEPLOYMENT.md` (new) | Step-by-step guide for an Oracle Cloud Always Free VM. | The stack needs about 1.2 GB of memory, more than free 512 MB hosts offer. |
