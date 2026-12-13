@@ -2,7 +2,9 @@
 // Paths start with /api: app/api/[...path]/route.js forwards them to FastAPI and adds the API key.
 
 export const IN_PROGRESS = ['queued', 'parsing', 'extracting', 'validating'];
-export const MAX_UPLOAD_MB = 50;   // keep equal to MAX_FILE_BYTES in backend/app/pipeline/parser.py
+// Keep the 50 MB equal to MAX_FILE_BYTES in backend/app/pipeline/parser.py. On Vercel every request
+// (so every upload through the proxy) is capped at 4.5 MB; NEXT_PUBLIC_VERCEL_ENV is set there automatically.
+export const MAX_UPLOAD_MB = process.env.NEXT_PUBLIC_VERCEL_ENV ? 4 : 50;
 
 export const isBusy = (status) => IN_PROGRESS.includes(status);
 
