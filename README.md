@@ -170,7 +170,7 @@ docs/              notes, AI usage, test and evaluation output
 
 ## Deployment
 
-Runs locally with Docker Compose. A hosted version needs a long-running API and worker, so the plan is: frontend on Vercel, API and worker as containers on Render or Railway, Postgres with pgvector on Neon or Supabase, Redis on Upstash, and a paid Gemini tier. Vercel alone cannot run the worker, Tesseract or Celery.
+Runs locally with Docker Compose (Quick start above). For a server, `docker-compose.prod.yml` runs the whole stack with a production Next.js build, automatic migrations, restart policies and Caddy for HTTPS. [DEPLOYMENT.md](DEPLOYMENT.md) walks through hosting it for free on an Oracle Cloud Always Free VM.
 
 ## AI-assisted development
 

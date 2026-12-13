@@ -124,11 +124,11 @@ export default function DocumentPage() {
 
   return (
     <>
-      <p><Link href="/documents">&larr; All documents</Link></p>
+      <Link href="/documents" className="back">&larr; All documents</Link>
       <section className="card">
         <div className="row spread">
           <h1>{d.filename}</h1>
-          <div className="row">
+          <div className="doc-meta">
             <StatusBadge status={d.status} /><PipelineProgress status={d.status} />
             <ReviewFlag value={d.needs_review} />
             {d.version && <span className="muted small">version {d.version} ({d.source})</span>}
@@ -185,7 +185,7 @@ export default function DocumentPage() {
                     })}
                   </tbody>
                 </table>
-                <div className="row">
+                <div className="form-actions">
                   <button type="submit" disabled={!changed.length || save.isPending}>
                     {save.isPending ? 'Saving...' : `Save corrections${changed.length ? ` (${changed.length})` : ''}`}
                   </button>
@@ -193,7 +193,7 @@ export default function DocumentPage() {
                   {!editable && <span className="muted small">Fields can be corrected when processing is done.</span>}
                 </div>
               </form>
-              {saved && <p className="ok-text">{saved}</p>}
+              {saved && <p className="notice">{saved}</p>}
               <ErrorBox error={save.error} />
             </section>
           )}

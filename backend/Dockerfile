@@ -17,5 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Run as a normal user, not root
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser \
+ && mkdir -p /code/storage /code/.cache \
+ && chown appuser:appuser /code/storage /code/.cache
 USER appuser

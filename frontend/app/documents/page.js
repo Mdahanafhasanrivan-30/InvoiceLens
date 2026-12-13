@@ -32,10 +32,13 @@ export default function DocumentsPage() {
   const set = (name) => (e) => setFilters({ ...filters, [name]: e.target.value });
 
   return (
-    <section className="card">
-      <div className="row spread">
-        <h1>Documents</h1>
-        <div className="row">
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Documents</h1>
+          <p>Every uploaded file, its processing status and the extracted invoice fields.</p>
+        </div>
+        <div className="filters-bar">
           <select value={filters.status} onChange={set('status')} aria-label="Status filter">
             {STATUSES.map((s) => <option key={s} value={s}>{s || 'any status'}</option>)}
           </select>
@@ -53,13 +56,18 @@ export default function DocumentsPage() {
       </div>
 
       {docs.data && (
-        <p className="stats">
-          <span>{stats.total} shown</span>
-          <span className={stats.busy ? 'live' : ''}>{stats.busy} processing{stats.busy ? ' (updating every 2 s)' : ''}</span>
-          <span>{stats.review} need review</span>
-          <span>{stats.failed} failed</span>
-        </p>
+        <div className="stat-grid">
+          <div className="stat"><div className="stat-label">Documents shown</div><div className="stat-value">{stats.total}</div></div>
+          <div className={`stat ${stats.busy ? 'live' : ''}`}>
+            <div className="stat-label">Processing</div><div className="stat-value">{stats.busy}</div>
+            <div className="stat-note">{stats.busy ? 'updating every 2 s' : 'all finished'}</div>
+          </div>
+          <div className={`stat ${stats.review ? 'warn' : ''}`}><div className="stat-label">Need review</div><div className="stat-value">{stats.review}</div></div>
+          <div className={`stat ${stats.failed ? 'bad' : ''}`}><div className="stat-label">Failed</div><div className="stat-value">{stats.failed}</div></div>
+        </div>
       )}
+
+      <section className="card flush">
 
       <ErrorBox error={docs.error || reprocess.error || reprocessFailed.error} onRetry={docs.error ? docs.refetch : undefined} />
       {docs.isPending && <Loading />}
@@ -68,6 +76,7 @@ export default function DocumentsPage() {
       )}
 
       {list.length > 0 && (
+        <div className="table-wrap">
         <table>
           <thead>
             <tr>
@@ -78,8 +87,8 @@ export default function DocumentsPage() {
           <tbody>
             {list.map((d) => (
               <tr key={d.id}>
-                <td><Link href={`/documents/${d.id}`}>{d.filename}</Link></td>
-                <td className="muted">{d.file_kind || '-'}{d.page_count ? ` · ${d.page_count} p` : ''}</td>
+                <td className="file"><Link href={`/documents/${d.id}`}>{d.filename}</Link></td>
+                <td className="muted nowrap">{d.file_kind || '-'}{d.page_count ? ` · ${d.page_count} p` : ''}</td>
                 <td>
                   <StatusBadge status={d.status} />
                   <PipelineProgress status={d.status} />
@@ -87,8 +96,8 @@ export default function DocumentsPage() {
                 </td>
                 <td><ReviewFlag value={d.needs_review} /></td>
                 <td>{d.supplier_name || <span className="muted">-</span>}</td>
-                <td>{d.invoice_number || <span className="muted">-</span>}</td>
-                <td>{d.invoice_date || <span className="muted">-</span>}</td>
+                <td className="nowrap">{d.invoice_number || <span className="muted">-</span>}</td>
+                <td className="nowrap">{d.invoice_date || <span className="muted">-</span>}</td>
                 <td className="num"><Money total={d.total} currency={d.currency} /></td>
                 <td className="muted small">{formatTime(d.created_at)}</td>
                 <td>
@@ -100,7 +109,9 @@ export default function DocumentsPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
-    </section>
+      </section>
+    </>
   );
 }
