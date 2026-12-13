@@ -27,7 +27,7 @@ export default function Nav() {
           ))}
         </nav>
         <div className="nav-right">
-          <a href="https://github.com/Mdahanafhasanrivan-30/careguide-docintel" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/Mdahanafhasanrivan-30/InvoiceLens" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
     </header>

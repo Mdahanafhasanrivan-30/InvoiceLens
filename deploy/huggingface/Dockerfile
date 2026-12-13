@@ -2,7 +2,7 @@
 # Secrets to set in the Space settings: DATABASE_URL, API_KEY, GEMINI_API_KEY.
 FROM alpine/git AS src
 ARG BRANCH=main
-RUN git clone --depth 1 --branch ${BRANCH} https://github.com/Mdahanafhasanrivan-30/careguide-docintel.git /src
+RUN git clone --depth 1 --branch ${BRANCH} https://github.com/Mdahanafhasanrivan-30/InvoiceLens.git /src
 
 FROM node:22-bookworm-slim AS web
 WORKDIR /app

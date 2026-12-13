@@ -36,7 +36,7 @@ Requirements: Docker Desktop (with WSL2 on Windows) and a free Gemini API key fr
 
 ```bash
 git clone <this repo>
-cd careguide-docintel
+cd InvoiceLens
 cp .env.example .env            # then set GEMINI_API_KEY and API_KEY in .env
 docker compose up -d --build
 docker compose run --rm api alembic upgrade head

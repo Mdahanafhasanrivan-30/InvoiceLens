@@ -31,8 +31,8 @@ sudo apt-get update && sudo apt-get install -y iptables-persistent docker.io doc
 sudo netfilter-persistent save
 sudo usermod -aG docker $USER && newgrp docker
 
-git clone https://github.com/Mdahanafhasanrivan-30/careguide-docintel.git
-cd careguide-docintel
+git clone https://github.com/Mdahanafhasanrivan-30/InvoiceLens.git
+cd InvoiceLens
 cp .env.example .env
 nano .env
 ```
